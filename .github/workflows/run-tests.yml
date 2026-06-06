@@ -8,15 +8,14 @@ on:
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    runs-on: self-hosted
     strategy:
       fail-fast: true
       matrix:
-        os: [ubuntu-latest]
         php: [8.4, 8.3]
         stability: [prefer-stable]
 
-    name: P${{ matrix.php }} - ${{ matrix.stability }} - ${{ matrix.os }}
+    name: P${{ matrix.php }} - ${{ matrix.stability }}
 
     steps:
       - name: Checkout code
@@ -41,7 +40,7 @@ jobs:
         run: vendor/bin/pest
 
   phpstan:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     name: PHPStan
 
     steps:
@@ -62,7 +61,7 @@ jobs:
         run: vendor/bin/phpstan analyse
 
   pint:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     name: Pint
 
     steps:
