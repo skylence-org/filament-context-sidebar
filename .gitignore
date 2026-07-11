@@ -5,3 +5,4 @@ composer.lock
 package-lock.json
 .phpunit.result.cache
 .claude/settings.local.json
+.skybox
