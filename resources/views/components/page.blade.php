@@ -54,6 +54,8 @@
                                         :icon="$group->getIcon()"
                                         :items="$group->getItems()"
                                         :label="$group->getLabel()"
+                                        :sidebar-collapsible="false"
+                                        sub-navigation
                                 />
                             @endforeach
                         </ul>

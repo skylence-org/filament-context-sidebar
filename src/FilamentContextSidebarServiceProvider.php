@@ -6,6 +6,9 @@ namespace Skylence\FilamentContextSidebar;
 
 use Filament\Support\Assets\Css;
 use Filament\Support\Facades\FilamentAsset;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
+use Illuminate\Support\HtmlString;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -30,6 +33,13 @@ class FilamentContextSidebarServiceProvider extends PackageServiceProvider
                 Css::make('filament-context-sidebar', __DIR__.'/../resources/dist/app.css'),
             ],
             package: 'skylence/filament-context-sidebar'
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            fn (): HtmlString => new HtmlString(
+                '<script>if(localStorage.getItem("collapsedGroups")===null||localStorage.getItem("collapsedGroups")==="null"){localStorage.setItem("collapsedGroups",JSON.stringify([]))}</script>'
+            ),
         );
     }
 }
