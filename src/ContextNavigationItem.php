@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Skylence\FilamentContextSidebar;
 
 use Filament\Navigation\NavigationItem;
+use Illuminate\Contracts\Support\Htmlable;
 
 class ContextNavigationItem extends NavigationItem
 {
@@ -17,11 +18,11 @@ class ContextNavigationItem extends NavigationItem
         return $this;
     }
 
-    public function getLabel(): string
+    public function getLabel(): string|Htmlable
     {
         $label = parent::getLabel();
 
-        if (! $this->shouldTranslateLabel) {
+        if (! $this->shouldTranslateLabel || ! is_string($label)) {
             return $label;
         }
 
