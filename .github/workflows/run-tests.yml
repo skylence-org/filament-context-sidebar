@@ -35,9 +35,11 @@ jobs:
           shim="$RUNNER_TEMP/herd-php"
           mkdir -p "$shim/ini"
           ln -sf "$herd/bin/php$v" "$shim/php"
+          # composer too: some actions run it unquoted, and Herd's path has a space
+          ln -sf "$herd/bin/composer" "$shim/composer"
           echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
           echo "PHP_INI_SCAN_DIR=$herd/config/php/$v:$shim/ini" >> "$GITHUB_ENV"
-          echo "$herd/bin" >> "$GITHUB_PATH"   # composer
+          echo "$herd/bin" >> "$GITHUB_PATH"   # other Herd tools
           echo "$shim" >> "$GITHUB_PATH"       # php (added last, so it wins)
           "$shim/php" -v
 
@@ -73,9 +75,11 @@ jobs:
           shim="$RUNNER_TEMP/herd-php"
           mkdir -p "$shim/ini"
           ln -sf "$herd/bin/php$v" "$shim/php"
+          # composer too: some actions run it unquoted, and Herd's path has a space
+          ln -sf "$herd/bin/composer" "$shim/composer"
           echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
           echo "PHP_INI_SCAN_DIR=$herd/config/php/$v:$shim/ini" >> "$GITHUB_ENV"
-          echo "$herd/bin" >> "$GITHUB_PATH"   # composer
+          echo "$herd/bin" >> "$GITHUB_PATH"   # other Herd tools
           echo "$shim" >> "$GITHUB_PATH"       # php (added last, so it wins)
           "$shim/php" -v
 
@@ -110,9 +114,11 @@ jobs:
           shim="$RUNNER_TEMP/herd-php"
           mkdir -p "$shim/ini"
           ln -sf "$herd/bin/php$v" "$shim/php"
+          # composer too: some actions run it unquoted, and Herd's path has a space
+          ln -sf "$herd/bin/composer" "$shim/composer"
           echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
           echo "PHP_INI_SCAN_DIR=$herd/config/php/$v:$shim/ini" >> "$GITHUB_ENV"
-          echo "$herd/bin" >> "$GITHUB_PATH"   # composer
+          echo "$herd/bin" >> "$GITHUB_PATH"   # other Herd tools
           echo "$shim" >> "$GITHUB_PATH"       # php (added last, so it wins)
           "$shim/php" -v
 
