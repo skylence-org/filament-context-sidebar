@@ -18,17 +18,29 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv
-          coverage: none
+      - name: Use Herd PHP ${{ matrix.php }}
 
-      - name: Setup problem matchers
+        env:
+
+          PHP_VERSION: ${{ matrix.php }}
         run: |
-          echo "::add-matcher::${{ runner.tool_cache }}/php.json"
-          echo "::add-matcher::${{ runner.tool_cache }}/phpunit.json"
+          # PHP from Laravel Herd on this self-hosted Mac (setup-php would install
+          # its own through Homebrew). Herd ships one binary per version: php84, ...
+          herd="$HOME/Library/Application Support/Herd"
+          v="${PHP_VERSION//./}"
+          if [ ! -x "$herd/bin/php$v" ]; then
+            echo "::error::PHP $PHP_VERSION is not installed in Herd on this runner"
+            exit 1
+          fi
+          shim="$RUNNER_TEMP/herd-php"
+          mkdir -p "$shim/ini"
+          ln -sf "$herd/bin/php$v" "$shim/php"
+          echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
+          echo "PHP_INI_SCAN_DIR=$herd/config/php/$v:$shim/ini" >> "$GITHUB_ENV"
+          echo "$herd/bin" >> "$GITHUB_PATH"   # composer
+          echo "$shim" >> "$GITHUB_PATH"       # php (added last, so it wins)
+          "$shim/php" -v
+
 
       - name: Install dependencies
         run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction
@@ -44,12 +56,28 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: 8.3
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv
-          coverage: none
+      - name: Use Herd PHP 8.3
+
+        env:
+
+          PHP_VERSION: 8.3
+        run: |
+          # PHP from Laravel Herd on this self-hosted Mac (setup-php would install
+          # its own through Homebrew). Herd ships one binary per version: php84, ...
+          herd="$HOME/Library/Application Support/Herd"
+          v="${PHP_VERSION//./}"
+          if [ ! -x "$herd/bin/php$v" ]; then
+            echo "::error::PHP $PHP_VERSION is not installed in Herd on this runner"
+            exit 1
+          fi
+          shim="$RUNNER_TEMP/herd-php"
+          mkdir -p "$shim/ini"
+          ln -sf "$herd/bin/php$v" "$shim/php"
+          echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
+          echo "PHP_INI_SCAN_DIR=$herd/config/php/$v:$shim/ini" >> "$GITHUB_ENV"
+          echo "$herd/bin" >> "$GITHUB_PATH"   # composer
+          echo "$shim" >> "$GITHUB_PATH"       # php (added last, so it wins)
+          "$shim/php" -v
 
       - name: Install dependencies
         run: composer update --prefer-stable --prefer-dist --no-interaction
@@ -65,12 +93,28 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: 8.3
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, soap, intl, gd, exif, iconv
-          coverage: none
+      - name: Use Herd PHP 8.3
+
+        env:
+
+          PHP_VERSION: 8.3
+        run: |
+          # PHP from Laravel Herd on this self-hosted Mac (setup-php would install
+          # its own through Homebrew). Herd ships one binary per version: php84, ...
+          herd="$HOME/Library/Application Support/Herd"
+          v="${PHP_VERSION//./}"
+          if [ ! -x "$herd/bin/php$v" ]; then
+            echo "::error::PHP $PHP_VERSION is not installed in Herd on this runner"
+            exit 1
+          fi
+          shim="$RUNNER_TEMP/herd-php"
+          mkdir -p "$shim/ini"
+          ln -sf "$herd/bin/php$v" "$shim/php"
+          echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
+          echo "PHP_INI_SCAN_DIR=$herd/config/php/$v:$shim/ini" >> "$GITHUB_ENV"
+          echo "$herd/bin" >> "$GITHUB_PATH"   # composer
+          echo "$shim" >> "$GITHUB_PATH"       # php (added last, so it wins)
+          "$shim/php" -v
 
       - name: Install dependencies
         run: composer update --prefer-stable --prefer-dist --no-interaction
