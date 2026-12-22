@@ -25,29 +25,27 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Use Herd PHP ${{ matrix.php }}
+      - name: Use Homebrew PHP ${{ matrix.php }}
 
         env:
 
           PHP_VERSION: ${{ matrix.php }}
         run: |
-          # PHP from Laravel Herd on this self-hosted Mac (setup-php would install
-          # its own through Homebrew). Herd ships one binary per version: php84, ...
-          herd="$HOME/Library/Application Support/Herd"
-          v="${PHP_VERSION//./}"
-          if [ ! -x "$herd/bin/php$v" ]; then
-            echo "::error::PHP $PHP_VERSION is not installed in Herd on this runner"
+          # PHP from Homebrew on this self-hosted Mac, one keg per version:
+          # /opt/homebrew/opt/php@8.4, ... (setup-php would install its own).
+          php="/opt/homebrew/opt/php@$PHP_VERSION/bin/php"
+          if [ ! -x "$php" ]; then
+            echo "::error::PHP $PHP_VERSION is not installed in Homebrew on this runner"
             exit 1
           fi
-          shim="$RUNNER_TEMP/herd-php"
+          shim="$RUNNER_TEMP/php-shim"
           mkdir -p "$shim/ini"
-          ln -sf "$herd/bin/php$v" "$shim/php"
-          # composer too: some actions run it unquoted, and Herd's path has a space
-          ln -sf "$herd/bin/composer" "$shim/composer"
+          ln -sf "$php" "$shim/php"
+          # composer runs whichever php is first on PATH, so it gets this one too
+          ln -sf /opt/homebrew/bin/composer "$shim/composer"
           echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
-          echo "PHP_INI_SCAN_DIR=$herd/config/php/$v:$shim/ini" >> "$GITHUB_ENV"
-          echo "$herd/bin" >> "$GITHUB_PATH"   # other Herd tools
-          echo "$shim" >> "$GITHUB_PATH"       # php (added last, so it wins)
+          echo "PHP_INI_SCAN_DIR=/opt/homebrew/etc/php/$PHP_VERSION/conf.d:$shim/ini" >> "$GITHUB_ENV"
+          echo "$shim" >> "$GITHUB_PATH"       # added last, so it wins
           "$shim/php" -v
 
 
@@ -65,29 +63,27 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Use Herd PHP 8.3
+      - name: Use Homebrew PHP 8.3
 
         env:
 
           PHP_VERSION: 8.3
         run: |
-          # PHP from Laravel Herd on this self-hosted Mac (setup-php would install
-          # its own through Homebrew). Herd ships one binary per version: php84, ...
-          herd="$HOME/Library/Application Support/Herd"
-          v="${PHP_VERSION//./}"
-          if [ ! -x "$herd/bin/php$v" ]; then
-            echo "::error::PHP $PHP_VERSION is not installed in Herd on this runner"
+          # PHP from Homebrew on this self-hosted Mac, one keg per version:
+          # /opt/homebrew/opt/php@8.4, ... (setup-php would install its own).
+          php="/opt/homebrew/opt/php@$PHP_VERSION/bin/php"
+          if [ ! -x "$php" ]; then
+            echo "::error::PHP $PHP_VERSION is not installed in Homebrew on this runner"
             exit 1
           fi
-          shim="$RUNNER_TEMP/herd-php"
+          shim="$RUNNER_TEMP/php-shim"
           mkdir -p "$shim/ini"
-          ln -sf "$herd/bin/php$v" "$shim/php"
-          # composer too: some actions run it unquoted, and Herd's path has a space
-          ln -sf "$herd/bin/composer" "$shim/composer"
+          ln -sf "$php" "$shim/php"
+          # composer runs whichever php is first on PATH, so it gets this one too
+          ln -sf /opt/homebrew/bin/composer "$shim/composer"
           echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
-          echo "PHP_INI_SCAN_DIR=$herd/config/php/$v:$shim/ini" >> "$GITHUB_ENV"
-          echo "$herd/bin" >> "$GITHUB_PATH"   # other Herd tools
-          echo "$shim" >> "$GITHUB_PATH"       # php (added last, so it wins)
+          echo "PHP_INI_SCAN_DIR=/opt/homebrew/etc/php/$PHP_VERSION/conf.d:$shim/ini" >> "$GITHUB_ENV"
+          echo "$shim" >> "$GITHUB_PATH"       # added last, so it wins
           "$shim/php" -v
 
       - name: Install dependencies
@@ -104,29 +100,27 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Use Herd PHP 8.3
+      - name: Use Homebrew PHP 8.3
 
         env:
 
           PHP_VERSION: 8.3
         run: |
-          # PHP from Laravel Herd on this self-hosted Mac (setup-php would install
-          # its own through Homebrew). Herd ships one binary per version: php84, ...
-          herd="$HOME/Library/Application Support/Herd"
-          v="${PHP_VERSION//./}"
-          if [ ! -x "$herd/bin/php$v" ]; then
-            echo "::error::PHP $PHP_VERSION is not installed in Herd on this runner"
+          # PHP from Homebrew on this self-hosted Mac, one keg per version:
+          # /opt/homebrew/opt/php@8.4, ... (setup-php would install its own).
+          php="/opt/homebrew/opt/php@$PHP_VERSION/bin/php"
+          if [ ! -x "$php" ]; then
+            echo "::error::PHP $PHP_VERSION is not installed in Homebrew on this runner"
             exit 1
           fi
-          shim="$RUNNER_TEMP/herd-php"
+          shim="$RUNNER_TEMP/php-shim"
           mkdir -p "$shim/ini"
-          ln -sf "$herd/bin/php$v" "$shim/php"
-          # composer too: some actions run it unquoted, and Herd's path has a space
-          ln -sf "$herd/bin/composer" "$shim/composer"
+          ln -sf "$php" "$shim/php"
+          # composer runs whichever php is first on PATH, so it gets this one too
+          ln -sf /opt/homebrew/bin/composer "$shim/composer"
           echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
-          echo "PHP_INI_SCAN_DIR=$herd/config/php/$v:$shim/ini" >> "$GITHUB_ENV"
-          echo "$herd/bin" >> "$GITHUB_PATH"   # other Herd tools
-          echo "$shim" >> "$GITHUB_PATH"       # php (added last, so it wins)
+          echo "PHP_INI_SCAN_DIR=/opt/homebrew/etc/php/$PHP_VERSION/conf.d:$shim/ini" >> "$GITHUB_ENV"
+          echo "$shim" >> "$GITHUB_PATH"       # added last, so it wins
           "$shim/php" -v
 
       - name: Install dependencies
