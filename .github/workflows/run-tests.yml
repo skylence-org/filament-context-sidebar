@@ -6,13 +6,16 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: true
       matrix:
@@ -23,31 +26,13 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Use Homebrew PHP ${{ matrix.php }}
-
-        env:
-
-          PHP_VERSION: ${{ matrix.php }}
-        run: |
-          # PHP from Homebrew on this self-hosted Mac, one keg per version:
-          # /opt/homebrew/opt/php@8.4, ... (setup-php would install its own).
-          php="/opt/homebrew/opt/php@$PHP_VERSION/bin/php"
-          if [ ! -x "$php" ]; then
-            echo "::error::PHP $PHP_VERSION is not installed in Homebrew on this runner"
-            exit 1
-          fi
-          shim="$RUNNER_TEMP/php-shim"
-          mkdir -p "$shim/ini"
-          ln -sf "$php" "$shim/php"
-          # composer runs whichever php is first on PATH, so it gets this one too
-          ln -sf /opt/homebrew/bin/composer "$shim/composer"
-          echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
-          echo "PHP_INI_SCAN_DIR=/opt/homebrew/etc/php/$PHP_VERSION/conf.d:$shim/ini" >> "$GITHUB_ENV"
-          echo "$shim" >> "$GITHUB_PATH"       # added last, so it wins
-          "$shim/php" -v
-
+      - name: Set up PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
 
       - name: Install dependencies
         run: composer update --${{ matrix.stability }} --prefer-dist --no-interaction
@@ -56,35 +41,18 @@ jobs:
         run: vendor/bin/pest
 
   phpstan:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     name: PHPStan
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Use Homebrew PHP 8.3
-
-        env:
-
-          PHP_VERSION: 8.3
-        run: |
-          # PHP from Homebrew on this self-hosted Mac, one keg per version:
-          # /opt/homebrew/opt/php@8.4, ... (setup-php would install its own).
-          php="/opt/homebrew/opt/php@$PHP_VERSION/bin/php"
-          if [ ! -x "$php" ]; then
-            echo "::error::PHP $PHP_VERSION is not installed in Homebrew on this runner"
-            exit 1
-          fi
-          shim="$RUNNER_TEMP/php-shim"
-          mkdir -p "$shim/ini"
-          ln -sf "$php" "$shim/php"
-          # composer runs whichever php is first on PATH, so it gets this one too
-          ln -sf /opt/homebrew/bin/composer "$shim/composer"
-          echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
-          echo "PHP_INI_SCAN_DIR=/opt/homebrew/etc/php/$PHP_VERSION/conf.d:$shim/ini" >> "$GITHUB_ENV"
-          echo "$shim" >> "$GITHUB_PATH"       # added last, so it wins
-          "$shim/php" -v
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: 8.3
+          coverage: none
 
       - name: Install dependencies
         run: composer update --prefer-stable --prefer-dist --no-interaction
@@ -93,35 +61,18 @@ jobs:
         run: vendor/bin/phpstan analyse
 
   pint:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     name: Pint
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Use Homebrew PHP 8.3
-
-        env:
-
-          PHP_VERSION: 8.3
-        run: |
-          # PHP from Homebrew on this self-hosted Mac, one keg per version:
-          # /opt/homebrew/opt/php@8.4, ... (setup-php would install its own).
-          php="/opt/homebrew/opt/php@$PHP_VERSION/bin/php"
-          if [ ! -x "$php" ]; then
-            echo "::error::PHP $PHP_VERSION is not installed in Homebrew on this runner"
-            exit 1
-          fi
-          shim="$RUNNER_TEMP/php-shim"
-          mkdir -p "$shim/ini"
-          ln -sf "$php" "$shim/php"
-          # composer runs whichever php is first on PATH, so it gets this one too
-          ln -sf /opt/homebrew/bin/composer "$shim/composer"
-          echo "memory_limit=-1" > "$shim/ini/ci.ini"   # setup-php's default
-          echo "PHP_INI_SCAN_DIR=/opt/homebrew/etc/php/$PHP_VERSION/conf.d:$shim/ini" >> "$GITHUB_ENV"
-          echo "$shim" >> "$GITHUB_PATH"       # added last, so it wins
-          "$shim/php" -v
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: 8.3
+          coverage: none
 
       - name: Install dependencies
         run: composer update --prefer-stable --prefer-dist --no-interaction
